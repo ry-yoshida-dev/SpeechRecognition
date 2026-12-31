@@ -11,9 +11,9 @@ from model_downloader import HubSnapshot, ModelWeights, SnapshotFile, Transforme
 
 
 def _weights(name: str, revision: str, model: SnapshotFile, config: SnapshotFile) -> ModelWeights:
-    return ModelWeights.from_hub_snapshot(
+    return ModelWeights(
         name=name,
-        snapshot=HubSnapshot(
+        files=HubSnapshot(
             repository_id=f"CohereLabs/{name}",
             revision=revision,
             files=(

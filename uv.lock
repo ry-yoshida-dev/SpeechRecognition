@@ -9,7 +9,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-24T04:31:25.486927Z"
+exclude-newer = "2026-12-24T11:43:09.658213Z"
 exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
@@ -299,7 +299,7 @@ name = "cuda-bindings"
 version = "13.5.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "cuda-pathfinder" },
+    { name = "cuda-pathfinder", marker = "python_full_version < '3.15'" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/03/ed/cebf3832661094e57804f4bb98cccbf756978a12d748f02dacb03f79f786/cuda_bindings-13.5.1-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:956b02834f51bbc18149f1b064ec494027bd30af164cbedcb2f836958ef36ddc", size = 7340228, upload-time = "2026-12-08T01:03:26.951Z" },
@@ -936,7 +936,7 @@ wheels = [
 
 [[package]]
 name = "model-downloader"
-version = "0.7.0"
+version = "0.8.0"
 source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
 dependencies = [
     { name = "file-downloader" },
@@ -944,9 +944,9 @@ dependencies = [
     { name = "huggingface-hub" },
     { name = "license-kit" },
 ]
-sdist = { url = "https://github.com/ry-yoshida-dev/ModelDownloader/releases/download/v0.7.0/model_downloader-0.7.0.tar.gz", hash = "sha256:4a226760a6314f71a0eba5181a858d9655bf9986792a4f533d79268ddddcb39e" }
+sdist = { url = "https://github.com/ry-yoshida-dev/ModelDownloader/releases/download/v0.8.0/model_downloader-0.8.0.tar.gz", hash = "sha256:7c895ae901b1202319229cbc65cafbe32acda19e20618d38f864bd6fe17795c5" }
 wheels = [
-    { url = "https://github.com/ry-yoshida-dev/ModelDownloader/releases/download/v0.7.0/model_downloader-0.7.0-py3-none-any.whl", hash = "sha256:298b8d8cefd20ecf2b9cf8580315522482907e95acbd7c2cf6c71c3107e557f7" },
+    { url = "https://github.com/ry-yoshida-dev/ModelDownloader/releases/download/v0.8.0/model_downloader-0.8.0-py3-none-any.whl", hash = "sha256:a584bd38d8cc6caf96156a1ca6918e91ebc73f11dc763ce574195ce5cd7098f3" },
 ]
 
 [[package]]
@@ -2062,7 +2062,7 @@ requires-dist = [
     { name = "file-downloader", specifier = ">=0.3.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
     { name = "inference-engine", extras = ["onnx"], specifier = ">=0.8.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
     { name = "license-kit", specifier = ">=0.5.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
-    { name = "model-downloader", specifier = ">=0.7.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
+    { name = "model-downloader", specifier = ">=0.8.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
     { name = "model-loader", extras = ["transformers"], specifier = ">=0.2.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.13" },
     { name = "numpy", specifier = ">=2.2" },

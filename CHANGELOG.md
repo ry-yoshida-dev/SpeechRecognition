@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- ModelDownloader 0.8.0 is needed, whose declaration of weights is not compatible with earlier versions.
+
 ## [0.1.0] - 2026-12-31
 
 ### Added

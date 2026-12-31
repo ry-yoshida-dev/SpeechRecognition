@@ -32,7 +32,7 @@ dependencies = [
     "file-downloader>=0.3.0",
     "inference-engine[onnx]>=0.8.0",
     "license-kit>=0.5.0",
-    "model-downloader>=0.7.0",
+    "model-downloader>=0.8.0",
     "model-loader[transformers]>=0.2.0",
 ]
 

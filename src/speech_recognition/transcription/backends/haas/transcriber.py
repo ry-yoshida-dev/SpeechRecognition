@@ -85,7 +85,7 @@ class HaasTranscriber(SpeechTranscriber):
             raise ValueError(f"haas runs in ONNX Runtime only. got runtime {settings.execution.runtime.value}")
         cls._check_chunking(settings, cls.LONGEST_SECONDS)
         files: DownloadedModel = model_downloader.resolve(TRANSCRIPTION_WEIGHTS, settings.weights)
-        folder: Path = files.path if files.path.is_dir() else files.path.parent
+        folder: Path = files.weights_path if files.weights_path.is_dir() else files.weights_path.parent
         configuration: HaasConfiguration = HaasConfiguration.read(folder)
         # The decoder is small and called once per label, which costs more to send to a GPU than to compute.
         cpu: RuntimeSettings = replace(settings.execution, device=Device.CPU, onnx_runtime=OnnxRuntimeOptions())

@@ -29,11 +29,11 @@ def _file(folder: str, filename: str, sha256: str, size_bytes: int) -> RemoteFil
 def _weights(folder: str, encoder: RemoteFile, encoder_data: RemoteFile, config: RemoteFile) -> ModelWeights:
     return ModelWeights(
         name=folder.lower(),
-        file=encoder,
         weight_format=WeightFormat.ONNX,
         weights_license=License.APACHE_2_0,
         origin=WorkOrigin(authors="Third Intelligence", project_url="https://github.com/third-intelligence/Haas-ASR"),
-        companions=(
+        files=(
+            encoder,
             encoder_data,
             config,
             _file(
