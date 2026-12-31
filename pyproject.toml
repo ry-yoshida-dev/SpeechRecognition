@@ -1,0 +1,110 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "speech-recognition"
+version = "0.1.0"
+authors = [
+  { name = "Ryuto Yoshida" },
+]
+description = "Writes down speech with the time of every piece of text, and makes subtitles from it, with interchangeable models (Haas-ja, Cohere Transcribe 2, Whisper)."
+readme = "README.md"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES"]
+requires-python = ">=3.12"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Typing :: Typed",
+]
+dependencies = [
+    "numpy>=2.2",
+    "omegaconf>=2.3",
+    "torch>=2.8",
+    "torchaudio>=2.8",
+    "transformers>=5.27,<6",
+    "array-type>=0.1.0",
+    "audio-container>=0.0.1",
+    "audio-handler>=0.1.0",
+    "dataclass-initializer>=0.2.0",
+    "dictconfig-handler>=0.3.1",
+    "file-downloader>=0.3.0",
+    "inference-engine[onnx]>=0.8.0",
+    "license-kit>=0.5.0",
+    "model-downloader>=0.7.0",
+    "model-loader[transformers]>=0.2.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/ry-yoshida-dev/SpeechRecognition"
+"Bug Tracker" = "https://github.com/ry-yoshida-dev/SpeechRecognition/issues"
+
+[project.optional-dependencies]
+video = [
+    "audio-handler[torchcodec]>=0.1.0",
+]
+dev = [
+    "pytest>=8.0",
+    "mypy>=1.13",
+    "basedpyright>=1.20",
+    "ruff>=0.8",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+speech_recognition = ["py.typed", "config/**/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = ["pretrained: downloads real model weights; run with --run-pretrained"]
+
+[tool.mypy]
+strict = true
+mypy_path = ["src"]
+files = ["src", "tests"]
+untyped_calls_exclude = ["transformers"]
+
+[tool.pyright]
+include = ["src", "tests"]
+typeCheckingMode = "strict"
+reportUnknownMemberType = false
+reportMissingTypeStubs = false
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "D", "ANN", "ISC001", "ISC002", "PGH003"]
+# Only public classes, methods and functions need docstrings, and multi-line ones are the local style.
+ignore = ["D100", "D104", "D105", "D107", "D200", "D205"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D100", "D101", "D102", "D103", "D104"]
+
+[tool.uv]
+exclude-newer = "7 days"
+exclude-newer-package = {array-type = false, array-utility = false, audio-container = false, audio-handler = false, dataclass-initializer = false, dictconfig-handler = false, file-downloader = false, file-handler = false, hugging-face-account = false, inference-engine = false, license-kit = false, model-downloader = false, model-loader = false}
+
+[[tool.uv.index]]
+name = "ry-yoshida-dev"
+url = "https://ry-yoshida-dev.github.io/python-index/simple/"
+
+[tool.uv.sources]
+array-type = {index = "ry-yoshida-dev"}
+audio-container = {index = "ry-yoshida-dev"}
+audio-handler = {index = "ry-yoshida-dev"}
+dataclass-initializer = {index = "ry-yoshida-dev"}
+dictconfig-handler = {index = "ry-yoshida-dev"}
+file-downloader = {index = "ry-yoshida-dev"}
+inference-engine = {index = "ry-yoshida-dev"}
+license-kit = {index = "ry-yoshida-dev"}
+model-downloader = {index = "ry-yoshida-dev"}
+model-loader = {index = "ry-yoshida-dev"}
