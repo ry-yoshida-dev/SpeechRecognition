@@ -64,6 +64,22 @@ class TestWhisperTranscriber:
         assert [piece.end_seconds for piece in long] == pytest.approx([1.0, 1.5, 5.0])
         assert short.language is SpokenLanguage.JAPANESE
 
+    @pytest.mark.parametrize(("temperatures", "count"), [([0.0], 3), ([0.0, 0.2], 0), ([0.0, 0.2, 0.4], 0)])
+    def test_more_than_one_temperature_turns_the_checks_on(
+        self, tmp_path: Path, temperatures: list[float], count: int
+    ) -> None:
+        WhisperCheckpoint.save(tmp_path, "<|ja|>", SCRIPT)
+        # Every transcript counts as a guess, and every chunk as silent enough to drop it.
+        transcriber: SpeechTranscriber = self._load(
+            tmp_path,
+            {
+                "temperatures": temperatures,
+                "minimum_log_probability": 1.0,
+                "maximum_silence_probability": -1.0,
+            },
+        )
+        assert len(transcriber.transcribe(SpeechFactory.recording(6.0))) == count
+
     def test_phrases_out_of_order_are_put_after_each_other(self, tmp_path: Path) -> None:
         script: tuple[str, ...] = ("<|1.00|>", "Hello", "<|3.00|>", "<|3.00|>", "again", "<|4.00|>")
         WhisperCheckpoint.save(tmp_path, "<|ja|>", script)
