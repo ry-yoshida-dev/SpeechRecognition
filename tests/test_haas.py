@@ -3,6 +3,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from array_type import Float64Array
 from fixed_runtime import FixedRuntime
 from inference_engine import Array
 from speech_factory import SpeechFactory
@@ -72,6 +73,28 @@ class TestSpectrogramExtractor:
         assert spectrogram.dtype == np.dtype(np.float32)
         assert spectrogram.mean(axis=1) == pytest.approx(0, abs=1e-5)
         assert spectrogram.std(axis=1, ddof=1) == pytest.approx(1, abs=1e-3)
+
+    def test_bands_are_the_logarithm_of_the_filtered_power(self, tmp_path: Path) -> None:
+        window = np.hanning(400)
+        filters = np.random.default_rng(0).uniform(size=(4, 257))
+        window.astype("<f4").tofile(tmp_path / "mel_window.f32")
+        filters.astype("<f4").tofile(tmp_path / "mel_filterbank.f32")
+        samples = SpeechFactory.noise(0.04)
+        # The same by the definition of the transform: frames of 512 samples around every 160th one, of which the
+        # window covers the 400 in the middle.
+        emphasized = np.concatenate((samples[:1], samples[1:] - 0.97 * samples[:-1]))
+        bands: list[Float64Array] = []
+        for center in range(0, 640, 160):
+            positions = np.arange(center - 200, center + 200)
+            is_inside = (positions >= 0) & (positions < 640)
+            frame = np.where(is_inside, emphasized[np.clip(positions, 0, 639)], 0.0) * window
+            turns = np.exp(-2j * np.pi * np.outer(np.arange(257), np.arange(400)) / 512)
+            bands.append(np.log(filters @ np.abs(turns @ frame) ** 2 + 2.0**-24))
+        expected: Float64Array = np.stack(bands, axis=1)
+        expected -= expected.mean(axis=1, keepdims=True)
+        expected /= expected.std(axis=1, ddof=1, keepdims=True) + 1e-5
+        spectrogram: Array = SpectrogramExtractor.read(tmp_path, SPECTROGRAM).extract(samples)
+        assert spectrogram == pytest.approx(expected, abs=1e-3)
 
     def test_files_of_another_size(self, tmp_path: Path) -> None:
         np.ones(400, dtype="<f4").tofile(tmp_path / "mel_window.f32")

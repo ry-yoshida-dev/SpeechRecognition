@@ -13,7 +13,14 @@ from speech_recognition.preprocessing import SpeechConverter, SpeechFileReader, 
 
 class TestChunkingSettings:
     @pytest.mark.parametrize(
-        "values", [{"chunk_seconds": 0.0}, {"chunk_seconds": 3.0}, {"search_seconds": 0.05}, {"search_seconds": np.nan}]
+        "values",
+        [
+            {"chunk_seconds": 0.0},
+            {"chunk_seconds": 3.0},
+            {"search_seconds": 0.05},
+            {"search_seconds": np.nan},
+            {"chunk_seconds": np.inf},
+        ],
     )
     def test_validation(self, values: dict[str, float]) -> None:
         with pytest.raises(ValueError):
@@ -68,6 +75,17 @@ class TestSpeechFileReader:
         recording: NumpyAudioContainer = SpeechFileReader().read(path)
         assert (recording.sample_rate, recording.channel_count) == (16000, 1)
         assert recording.to_layout(SampleLayout.MONO) == pytest.approx(samples / 2, abs=1e-4)
+
+    def test_files_longer_than_a_block(self, tmp_path: Path) -> None:
+        path: Path = tmp_path / "speech.wav"
+        samples: Float32Array = SpeechFactory.noise(1.0)
+        # Whole blocks of silence before a second of noise.
+        silence: Float32Array = np.zeros(SpeechFileReader.BLOCK_SIZE, dtype=np.float32)
+        with SoundFileAudioWriter(str(path), AudioWriteParameters(sample_rate=16000, channel_count=1)) as writer:
+            writer.write(np.concatenate((silence, samples))[None])
+        read: np.ndarray = SpeechFileReader().read(path).to_layout(SampleLayout.MONO)
+        assert len(read) == len(silence) + len(samples)
+        assert read[len(silence) :] == pytest.approx(samples, abs=1e-4)
 
     def test_missing_file(self, tmp_path: Path) -> None:
         with pytest.raises(FileNotFoundError):

@@ -1,7 +1,9 @@
+import math
 from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
+from dataclass_initializer import DataclassInitializer
 
 from speech_recognition import (
     CaptionComposer,
@@ -30,10 +32,35 @@ class TestBreakQuality:
             ("です", "。", BreakQuality.INSIDE_WORD),
             ("「", "東", BreakQuality.INSIDE_WORD),
             ("デ", "ータ", BreakQuality.INSIDE_WORD),
+            ("東", "a", BreakQuality.ANYWHERE),
+            ("a", "東", BreakQuality.ANYWHERE),
+            ("Hello,", " world", BreakQuality.AFTER_COMMA),
+            ("3,", "5", BreakQuality.INSIDE_WORD),
+            (" ", "a", BreakQuality.BETWEEN_WORDS),
         ],
     )
     def test_between(self, earlier: str, later: str, expected: BreakQuality) -> None:
         assert BreakQuality.between(earlier, later) is expected
+
+
+class TestCaptionSettings:
+    @pytest.mark.parametrize(
+        "values",
+        [
+            {"maximum_width": 1},
+            {"pause_seconds": -0.1},
+            {"maximum_seconds": math.inf},
+            {"minimum_seconds": math.nan},
+            {"minimum_seconds": 7.1},
+        ],
+    )
+    def test_validation(self, values: dict[str, float]) -> None:
+        with pytest.raises(ValueError):
+            DataclassInitializer.build(CaptionSettings, dict[str, object](values))
+
+    def test_limits(self) -> None:
+        settings = CaptionSettings(maximum_width=2, maximum_seconds=1.0, minimum_seconds=1.0, pause_seconds=0.0)
+        assert settings.maximum_width == 2
 
 
 class TestCaptionComposer:
@@ -79,6 +106,27 @@ class TestCaptionComposer:
     def test_nothing_said(self) -> None:
         assert CaptionComposer().compose(Transcript(pieces=(), language=None, duration_seconds=1.0)) == ()
 
+    def test_a_comma_near_the_start_does_not_leave_a_short_caption(self) -> None:
+        captions = self._captions([*"エ、アアアアアアアアアアアアアア"], CaptionSettings(maximum_width=20))
+        assert [len(caption.text) for caption in captions] == [8, 8]
+
+    def test_spaces_between_sentences_are_no_caption(self) -> None:
+        captions = self._captions(["はい。", " ", "次"], CaptionSettings(pause_seconds=0.0))
+        assert [caption.text for caption in captions] == ["はい。", "次"]
+
+    def test_a_short_pause_does_not_end_a_caption(self) -> None:
+        for pause, texts in ((0.5, ["はい次"]), (0.75, ["はい", "次"])):
+            transcript: Transcript = Transcript(
+                pieces=(
+                    TimedText(text="はい", start_seconds=0.0, end_seconds=1.0),
+                    TimedText(text="次", start_seconds=1.0 + pause, end_seconds=3.0),
+                ),
+                language=None,
+                duration_seconds=3.0,
+            )
+            composer: CaptionComposer = CaptionComposer(settings=CaptionSettings(pause_seconds=0.75))
+            assert [caption.text for caption in composer.compose(transcript)] == texts
+
     def test_a_long_piece_is_not_cut(self) -> None:
         assert [caption.text for caption in self._captions(["長い" * 30], CaptionSettings())] == ["長い" * 30]
 
@@ -98,6 +146,10 @@ class TestSubtitleWriter:
         assert SubtitleWriter.render(self.CAPTIONS, SubtitleFormat.VTT) == (
             "WEBVTT\n\n00:00:00.000 --> 00:00:01.500\na &lt; b\n\n01:01:01.000 --> 01:01:03.000\n次\n"
         )
+
+    def test_nothing_said(self) -> None:
+        assert SubtitleWriter.render((), SubtitleFormat.SRT) == ""
+        assert SubtitleWriter.render((), SubtitleFormat.VTT) == "WEBVTT\n"
 
     def test_write_follows_the_extension(self, tmp_path: Path) -> None:
         SubtitleWriter.write(self.CAPTIONS, tmp_path / "speech.VTT")

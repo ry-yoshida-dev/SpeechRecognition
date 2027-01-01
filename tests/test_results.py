@@ -33,3 +33,7 @@ class TestTranscript:
         early: TimedText = TimedText(text="b", start_seconds=0.0, end_seconds=2.0)
         with pytest.raises(ValueError, match="order"):
             Transcript(pieces=(late, early), language=None, duration_seconds=2.0)
+
+    def test_negative_duration(self) -> None:
+        with pytest.raises(ValueError, match="duration_seconds"):
+            Transcript(pieces=(), language=None, duration_seconds=-0.1)
