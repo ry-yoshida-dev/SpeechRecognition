@@ -74,6 +74,12 @@ class TestSpectrogramExtractor:
         assert spectrogram.mean(axis=1) == pytest.approx(0, abs=1e-5)
         assert spectrogram.std(axis=1, ddof=1) == pytest.approx(1, abs=1e-3)
 
+    def test_silence_is_flat(self, tmp_path: Path) -> None:
+        np.hanning(400).astype("<f4").tofile(tmp_path / "mel_window.f32")
+        np.ones((4, 257), dtype="<f4").tofile(tmp_path / "mel_filterbank.f32")
+        spectrogram: Array = SpectrogramExtractor.read(tmp_path, SPECTROGRAM).extract(np.zeros(1600, dtype=np.float32))
+        assert spectrogram == pytest.approx(np.zeros((4, 10)), abs=1e-5)
+
     def test_bands_are_the_logarithm_of_the_filtered_power(self, tmp_path: Path) -> None:
         window = np.hanning(400)
         filters = np.random.default_rng(0).uniform(size=(4, 257))
@@ -148,7 +154,9 @@ class TestLabelDecoder:
 
     def test_a_frame_holds_a_limited_number_of_labels(self, configuration: HaasConfiguration) -> None:
         answers: dict[tuple[int, int], tuple[int, int]] = {(0, state): (1, 0) for state in range(9)}
-        assert self._decode(configuration, answers, 3) == [(1, 0, 0)] * 3
+        # The frame after it is heard next.
+        answers[1, 3] = (2, 1)
+        assert self._decode(configuration, answers, 3) == [*[(1, 0, 0)] * 3, (2, 1, 1)]
 
     def test_nothing_said(self, configuration: HaasConfiguration) -> None:
         assert self._decode(configuration, {}, 4) == []
